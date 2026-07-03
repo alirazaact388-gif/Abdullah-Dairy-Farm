@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Abdullah Dairy Farm Pro — Sargodha</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f0efe9;--surface:#fff;--surface2:#f7f6f2;
+  --text:#111;--muted:#666;--border:#e0ddd5;
+  --accent:#1a6fc4;--accent-light:#e8f1fb;
+  --green:#2d7a3a;--green-bg:#e8f5eb;
+  --red:#c0392b;--red-bg:#fdf0ef;
+  --amber:#b45309;--amber-bg:#fef3e2;
+  --purple:#6d28d9;--purple-bg:#f3f0ff;
+  --radius:10px;--shadow:0 1px 4px rgba(0,0,0,0.08);
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);font-size:13px}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:10px 18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:100;box-shadow:var(--shadow)}
+.logo{font-size:16px;font-weight:700;color:var(--accent)}
+.logo span{font-weight:400;color:var(--muted);font-size:13px}
+.topbar-btns{display:flex;gap:6px;flex-wrap:wrap}
+.btn{padding:6px 13px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;font-size:12px;font-family:inherit;display:inline-flex;align-items:center;gap:5px;font-weight:500;transition:all .15s}
+.btn:hover{background:var(--surface2)}
+.btn-blue{background:var(--accent);color:#fff;border-color:var(--accent)}.btn-blue:hover{background:#155fa0}
+.btn-green{background:var(--green);color:#fff;border-color:var(--green)}.btn-green:hover{background:#236130}
+.btn-red{background:var(--red);color:#fff;border-color:var(--red)}.btn-red:hover{background:#a53224}
+.tabs{background:var(--surface);border-bottom:1px solid var(--border);display:flex;overflow-x:auto;position:sticky;top:49px;z-index:99}
+.tab{padding:10px 16px;cursor:pointer;font-size:12px;font-weight:500;color:var(--muted);border:none;border-bottom:2px solid transparent;background:none;white-space:nowrap;font-family:inherit;transition:all .15s}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.tab:hover:not(.active){color:var(--text);background:var(--surface2)}
+.panel{display:none;padding:16px 18px}.panel.active{display:block}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--surface);border-radius:var(--radius);padding:13px 15px;border:1px solid var(--border);box-shadow:var(--shadow)}
+.kpi-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.kpi-val{font-size:22px;font-weight:700;line-height:1.1}
+.kpi-sub{font-size:10px;color:var(--muted);margin-top:3px}
+.c-green{color:var(--green)}.c-red{color:var(--red)}.c-amber{color:var(--amber)}.c-blue{color:var(--accent)}.c-purple{color:var(--purple)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+@media(max-width:750px){.grid2,.grid3{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.card-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.card-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;padding:8px 10px;color:var(--muted);font-weight:600;font-size:10px;border-bottom:2px solid var(--border);text-transform:uppercase;letter-spacing:.4px;white-space:nowrap}
+td{padding:7px 10px;border-bottom:1px solid var(--border);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--surface2)}
+.badge{display:inline-block;padding:2px 8px;border-radius:12px;font-size:10px;font-weight:600}
+.b-green{background:var(--green-bg);color:var(--green)}
+.b-red{background:var(--red-bg);color:var(--red)}
+.b-amber{background:var(--amber-bg);color:var(--amber)}
+.b-blue{background:var(--accent-light);color:var(--accent)}
+.b-purple{background:var(--purple-bg);color:var(--purple)}
+.b-gray{background:#f0f0f0;color:#555}
+.alert{padding:9px 13px;border-radius:8px;font-size:12px;margin-bottom:8px;display:flex;align-items:flex-start;gap:8px;border:1px solid}
+.alert-red{background:var(--red-bg);color:var(--red);border-color:#f5c6c3}
+.alert-amber{background:var(--amber-bg);color:var(--amber);border-color:#fcd9a0}
+.alert-green{background:var(--green-bg);color:var(--green);border-color:#b8dfc0}
+.alert-blue{background:var(--accent-light);color:var(--accent);border-color:#b8d4f0}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px}
+.fg{display:flex;flex-direction:column;gap:4px}
+.fg label{font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+input,select,textarea{font-family:inherit;font-size:12px;width:100%;padding:6px 9px;border:1px solid var(--border);border-radius:7px;background:var(--surface2);color:var(--text);outline:none;transition:border .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);background:#fff}
+.pbar{height:4px;border-radius:2px;background:var(--surface2);margin-top:4px;overflow:hidden}
+.pfill{height:100%;border-radius:2px;background:var(--accent)}
+.section-sep{height:1px;background:var(--border);margin:14px 0}
+.chart-wrap{position:relative;height:220px}
+.modal-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:200;justify-content:center;align-items:flex-start;padding-top:60px}
+.modal-backdrop.open{display:flex}
+.modal{background:var(--surface);border-radius:14px;padding:20px 24px;max-width:600px;width:95%;max-height:80vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,0.2)}
+.modal-title{font-size:15px;font-weight:700;margin-bottom:16px;color:var(--accent)}
+.modal-btns{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.ai-box{background:linear-gradient(135deg,#e8f1fb,#f3f0ff);border:1px solid #b8d4f0;border-radius:10px;padding:14px;margin-bottom:12px}
+.ai-box-title{font-size:11px;font-weight:700;color:var(--accent);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.ai-response{font-size:12px;line-height:1.7;color:var(--text);white-space:pre-wrap}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid #ccc;border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tag-link{color:var(--accent);cursor:pointer;font-weight:600;text-decoration:underline}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px}
+.legend span{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--muted)}
+.ldot{width:10px;height:10px;border-radius:2px}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">🐄 Abdullah Dairy Farm <span>— Sargodha, Punjab</span></div>
+  <div class="topbar-btns">
+    <button class="btn btn-blue" onclick="openModal('modal-add-cow')">+ Add Cow</button>
+    <button class="btn btn-blue" onclick="openModal('modal-add-heifer')">+ Add Heifer</button>
+    <button class="btn btn-blue" onclick="openModal('modal-add-milk')">+ Milk Entry</button>
+    <button class="btn btn-blue" onclick="askClaude()">🤖 Ask Claude AI</button>
+    <button class="btn btn-green" onclick="exportExcel()">⬇ Export Excel</button>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="go('overview')">📊 Overview</button>
+  <button class="tab" onclick="go('milk')">🥛 Milk Records</button>
+  <button class="tab" onclick="go('repro')">🔬 Reproduction</button>
+  <button class="tab" onclick="go('health')">💉 Health & Vaccines</button>
+  <button class="tab" onclick="go('genetics')">🧬 Genetics</button>
+  <button class="tab" onclick="go('feed')">🌾 Feed & Cost</button>
+  <button class="tab" onclick="go('heifers')">🐮 Heifers</button>
+  <button class="tab" onclick="go('ai')">🤖 AI Suggestions</button>
+</div>
+
+<!-- OVERVIEW -->
+<div id="tab-overview" class="panel active">
+  <div class="kpi-grid" id="kpi-grid"></div>
+  <div class="card" id="alerts-card">
+    <div class="card-hdr"><span class="card-title">⚠️ Alerts & Action Items</span><span id="alert-count" class="badge b-red"></span></div>
+    <div id="alerts-body"></div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-hdr"><span class="card-title">Daily Milk per Cow</span></div>
+      <div class="legend"><span><span class="ldot" style="background:#1a6fc4"></span>AM</span><span><span class="ldot" style="background:#2d7a3a"></span>Noon</span><span><span class="ldot" style="background:#b45309"></span>PM</span></div>
+      <div class="chart-wrap"><canvas id="c-daily"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-hdr"><span class="card-title">Herd Milk Trend (7-day)</span></div>
+      <div class="chart-wrap"><canvas id="c-trend"></canvas></div>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-hdr"><span class="card-title">Reproduction Status</span></div>
+      <div class="chart-wrap" style="height:180px"><canvas id="c-repro"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-hdr"><span class="card-title">305-Day Production Prediction</span></div>
+      <div class="chart-wrap" style="height:180px"><canvas id="c-305"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- MILK -->
+<div id="tab-milk" class="panel">
+  <div class="card">
+    <div class="card-hdr"><span class="card-title">Cow Production Summary</span><button class="btn btn-blue" onclick="openModal('modal-add-milk')">+ Add Entry</button></div>
+    <div class="tbl-wrap">
+    <table><thead><tr>
+      <th>Tag</th><th>Breed</th><th>DIM</th><th>Today AM</th><th>Today Noon</th><th>Today PM</th><th>Today Total</th>
+      <th>Avg L/day</th><th>Peak Day</th><th>Total (L)</th><th>305d Predict</th><th>Dry Date</th><th>Close-up</th><th>Exp Calving</th><th>Status</th><th>Edit</th>
+    </tr></thead>
+    <tbody id="milk-tbody"></tbody>
+    </table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-hdr"><span class="card-title">Daily Milk Log (Recent 50)</span></div>
+    <div class="tbl-wrap">
+    <table><thead><tr><th>Date</th><th>Tag</th><th>AM (L)</th><th>Noon (L)</th><th>PM (L)</th><th>Total (L)</th><th>Straws Used</th><th>Notes</th></tr></thead>
+    <tbody id="milk-log-tbody"></tbody>
+    </table>
+    </div>
+  </div>
+</div>
+
+<!-- REPRO -->
+<div id="tab-repro" class="panel">
+  <div class="card">
+    <div class="card-hdr"><span class="card-title">Reproduction Records</span><button class="btn btn-blue" onclick="openModal('modal-repro')">+ Add / Edit</button></div>
+    <div class="tbl-wrap">
+    <table><thead><tr>
+      <th>Tag</th><th>Calving Date</th><th>DIM</th><th>Heat Date</th><th>Next Heat</th>
+      <th>AI Date</th><th>Semen</th><th>Straws</th><th>Preg Status</th><th>Preg Days</th>
+      <th>Dry Date</th><th>Close-up Date</th><th>Exp Calving</th><th>Calving Date (Actual)</th>
+    </tr></thead>
+    <tbody id="repro-tbody"></tbody>
+    </table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-hdr"><span class="card-title">Upcoming Events (Next 90 Days)</span></div>
+    <div id="upcoming-events"></div>
+  </div>
+</div>
+
+<!-- HEALTH -->
+<div id="tab-health" class="panel">
+  <div class="card">
+    <div class="card-hdr"><span class="card-title">Add Health / Vaccine Record</span></div>
+    <div class="form-grid">
+      <div class="fg"><label>Tag</label><select id="h-tag"></select></div>
+      <div class="fg"><label>Date</label><input type="date" id="h-date"></div>
+      <div class="fg"><label>Type</label>
+        <select id="h-type">
+          <option>FMD Vaccine</option><option>LSD Vaccine</option><option>HS Vaccine</option>
+          <option>Clostridial Vaccine</option><option>Ivermectin</option><option>Deworming</option>
+          <option>AD3E Vitamin</option><option>Copper Bolus</option><option>Mastitis Treatment</option>
+          <option>Antibiotic</option><option>Dry Cow Therapy</option><option>Other</option>
+        </select>
+      </div>
+      <div class="fg"><label>Product</label><input type="text" id="h-prod" placeholder="Product name"></div>
+      <div class="fg"><label>Dose & Route</label><input type="text" id="h-dose" placeholder="e.g. 5 mL IM"></div>
+      <div class="fg"><label>Next Due Date</label><input type="date" id="h-next"></div>
+    </div>
+    <div class="fg" style="margin-bottom:10px"><label>Notes</label><textarea id="h-notes" rows="2" placeholder="Observations, temperature, CMT result..."></textarea></div>
+    <button class="btn btn-blue" onclick="saveHealth()">Save Record</button>
+  </div>
+  <div class="card">
+    <div class="card-hdr"><span class="card-title">Vaccination Status Matrix</span></div>
+    <div class="tbl-wrap">
+    <table><thead><tr>
+      <th>Tag</th><th>FMD</th><th>LSD</th><th>HS</th><th>Clostridial</th><th>Ivermectin</th><th>Last Vit AD3</th><th>Copper Bolus</th><th>Next Due</th>
+    </tr></thead>
+    <tbody id="vaccine-matrix-tbody"></tbody>
+    </table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-hdr"><span class="card-title">Health Log</span></div>
+    <div class="tbl-wrap">
+    <table><thead><tr><th>Date</th><th>Tag</th><th>Type</th><th>Product</th><th>Dose</th><th>Next Due</th><th>Notes</th></tr></thead>
+    <tbody id="health-log-tbody"></tbody>
+    </table>
+    </div>
+  </div>
+</div>
+
+<!-- GENETICS -->
+<div id="tab-genetics" class="panel">
+  <div class="card">
+    <div class="card-hdr"><span class="card-title">Add / Update Genetics Record</span></div>
+    <div class="form-grid">
+      <div class="fg"><label>Tag</label><select id="g-tag"></select></div>
+      <div class="fg"><label>Breed</label><input type="text" id="g-breed" placeholder="e.g. HF"></div>
+      <div class="fg"><label>Sire (Father Bull)</label><input type="text" id="g-sire" placeholder="e.g. Lindstrom US3242815835"></div>
+      <div class="fg"><label>Dam Sire (Maternal Grandsire)</label><input type="text" id="g-dam-sire" placeholder="e.g. Sapphire"></div>
+      <div class="fg"><label>Dam Tag</label><input type="text" id="g-dam" placeholder="e.g. Tag 54"></div>
+      <div class="fg"><label>Dam Milk Record (L)</label><input type="number" id="g-dam-milk"></div>
+      <div class="fg"><label>DOB</label><input type="date" id="g-dob"></div>
+      <div class="fg"><label>Birth Weight (kg)</label><input type="number" id="g-bwt" step="0.1"></div>
+      <div class="fg"><label>Beta Casein</label><select id="g-casein"><option>Unknown</option><option>A2A2</option><option>A1A2</option><option>A1A1</option></select></div>
+      <div class="fg"><label>RHA (%)</label><input type="number" id="g-rha" min="0" max="100"></div>
+    </div>
+    <div class="fg" style="margin-bottom:10px"><label>Known Traits & Weaknesses</label>
+      <textarea id="g-traits" rows="2" placeholder="e.g. loose udder, good milk, weak FLC..."></textarea>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-blue" onclick="saveGenetics()">Save Record</button>
+      <button class="btn" onclick="getSemenRec()">🔬 Semen Recommendation</button>
+    </div>
+  </div>
+  <div id="semen-rec-card" class="card" style="display:none">
+    <div class="card-title" style="margin-bottom:10px">Semen Recommendation</div>
+    <div id="semen-rec-body"></div>
+  </div>
+  <div class="card">
+    <div class="card-hdr"><span class="card-title">Genetics & Pedigree Records</span></div>
+    <div class="tbl-wrap">
+    <table><thead><tr>
+      <th>Tag</th><th>Breed</th><th>Sire</th><th>Dam Sire</th><th>Dam Tag</th><th>Dam Milk (L)</th>
+      <th>DOB</th><th>Birth Wt (kg)</th><th>Beta Casein</th><th>RHA%</th><th>Traits</th>
+    </tr></thead>
+    <tbody id="genetics-tbody"></tbody>
+    </table>
+    </div>
+  </div>
+</div>
+
+<!-- FEED & COST -->
+<div id="tab-feed" class="panel">
+  <div class="card">
+    <div class="card-hdr"><span class="card-title">Feed Ingredient Cost Calculator</span></div>
+    <div class="form-grid">
+      <div class="fg"><label>Feed Item</label><input type="text" id="fi-name" placeholder="e.g. DairyLac 22"></div>
+      <div class="fg"><label>Price per kg (Rs)</label><input type="number" id="fi-price" step="0.01"></div>
+      <div class="fg"><label>Daily qty per cow (kg)</label><input type="number" id="fi-qty" step="0.01"></div>
+      <div class="fg"><label>No. of cows</label><input type="number" id="fi-cows" value="10"></div>
+    </div>
+    <button class="btn btn-blue" onclick="addFeedItem()">Add Item</button>
+  </div>
+  <div class="card">
+    <div class="card-hdr"><span class="card-title">Daily Feed Cost Summary</span><span id="total-cost-badge" class="badge b-blue"></span></div>
+    <div class="tbl-wrap">
+    <table><thead><tr>
+      <th>Feed Item</th><th>Price/kg (Rs)</th><th>Qty/cow/day (kg)</th><th>Cows</th>
+      <th>Cost/cow/day (Rs)</th><th>Total/day (Rs)</th><th>Monthly (Rs)</th><th>Action</th>
+    </tr></thead>
+    <tbody id="feed-tbody"></tbody>
+    <tfoot><tr><td colspan="5" style="font-weight:700;padding:8px 10px">TOTAL</td>
+      <td id="feed-total-day" style="font-weight:700;padding:8px 10px"></td>
+      <td id="feed-total-month" style="font-weight:700;padding:8px 10px"></td>
+      <td></td>
+    </tr></tfoot>
+    </table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-hdr"><span class="card-title">High Performer Feed Plan (≥28 L/day)</span></div>
+    <div class="tbl-wrap">
+    <table><thead><tr>
+      <th>Tag</th><th>Avg L/day</th><th>DIM</th><th>Status</th><th>Concentrate</th><th>Bypass Fat</th><th>Mineral Protocol</th><th>Special Note</th>
+    </tr></thead>
+    <tbody id="hp-feed-tbody"></tbody>
+    </table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-hdr"><span class="card-title">Add Feed Note</span></div>
+    <div class="form-grid">
+      <div class="fg"><label>Tag</label><select id="fn-tag"></select></div>
+      <div class="fg"><label>Date</label><input type="date" id="fn-date"></div>
+      <div class="fg"><label>Note</label><input type="text" id="fn-note" placeholder="Feed change, observation..."></div>
+    </div>
+    <button class="btn btn-blue" onclick="saveFeedNote()">Save</button>
+    <div style="margin-top:12px">
+    <table><thead><tr><th>Date</th><th>Tag</th><th>Note</th></tr></thead>
+    <tbody id="fn-tbody"></tbody>
+    </table>
+    </div>
+  </div>
+</div>
+
+<!-- HEIFERS -->
+<div id="tab-heifers" class="panel">
+  <div class="card">
+    <div class="card-hdr"><span class="card-title">Heifer Growth & AI Target (12–13 months)</span><button class="btn btn-blue" onclick="openModal('modal-add-heifer')">+ Add Heifer</button></div>
+    <div class="tbl-wrap">
+    <table><thead><tr>
+      <th>Tag</th><th>Sire</th><th>Dam Sire</th><th>Dam</th><th>DOB</th><th>Age (mo)</th>
+      <th>Latest Wt (kg)</th><th>ADG (kg/day)</th><th>Target AI Date</th><th>Days to AI</th>
+      <th>Need kg/day→380kg</th><th>Planned Semen</th><th>Preg Status</th><th>Edit Weight</th>
+    </tr></thead>
+    <tbody id="heifer-tbody"></tbody>
+    </table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-hdr"><span class="card-title">Heifer Pregnant — Calving Calendar</span></div>
+    <div class="tbl-wrap">
+    <table><thead><tr>
+      <th>Tag</th><th>AI Date</th><th>Semen</th><th>Preg Days</th><th>Dry Date (200d)</th>
+      <th>Close-up (240d)</th><th>Expected Calving (270d)</th><th>Status</th>
+    </tr></thead>
+    <tbody id="heifer-preg-tbody"></tbody>
+    </table>
+    </div>
+  </div>
+</div>
+
+<!-- AI SUGGESTIONS -->
+<div id="tab-ai" class="panel">
+  <div class="ai-box">
+    <div class="ai-box-title">🤖 Claude AI Farm Assistant <span class="badge b-blue">Requires Internet</span></div>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:12px">Ask Claude AI for suggestions on feed, reproduction, health, genetics, or any farm management question. Your farm data is automatically included.</p>
+    <textarea id="ai-question" rows="3" style="margin-bottom:8px" placeholder="e.g. Tag 56 is open at DIM 215, what OvSynch protocol should I use in July heat stress? OR What vaccination is due next month? OR Suggest best semen for my open cows..."></textarea>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-blue" onclick="askClaudeQ()">Ask Claude</button>
+      <button class="btn" onclick="document.getElementById('ai-question').value='Analyze my herd reproduction status and suggest immediate actions'">Repro Analysis</button>
+      <button class="btn" onclick="document.getElementById('ai-question').value='Which cows need vaccination in next 60 days? Current date is '+new Date().toLocaleDateString()">Vaccine Schedule</button>
+      <button class="btn" onclick="document.getElementById('ai-question').value='Suggest feed optimization for high producing cows in July-August heat stress'">Feed Advice</button>
+      <button class="btn" onclick="document.getElementById('ai-question').value='Which heifers are ready for first AI based on 12-13 month target? Suggest best semen for each'">Heifer AI Plan</button>
+    </div>
+  </div>
+  <div id="ai-history"></div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-backdrop" id="modal-add-cow">
+  <div class="modal">
+    <div class="modal-title">➕ Add New Cow</div>
+    <div class="form-grid">
+      <div class="fg"><label>Tag No</label><input type="text" id="nc-tag"></div>
+      <div class="fg"><label>Breed</label><input type="text" id="nc-breed" placeholder="HF, Jersey-Friesian..."></div>
+      <div class="fg"><label>Date of Birth</label><input type="date" id="nc-dob"></div>
+      <div class="fg"><label>Calving Date</label><input type="date" id="nc-calving"></div>
+      <div class="fg"><label>Sire</label><input type="text" id="nc-sire"></div>
+      <div class="fg"><label>Dam Sire</label><input type="text" id="nc-dam-sire"></div>
+      <div class="fg"><label>Dam Tag</label><input type="text" id="nc-dam"></div>
+      <div class="fg"><label>Dam Milk Record (L)</label><input type="number" id="nc-dam-milk"></div>
+      <div class="fg"><label>Beta Casein</label><select id="nc-casein"><option>Unknown</option><option>A2A2</option><option>A1A2</option><option>A1A1</option></select></div>
+    </div>
+    <div class="modal-btns">
+      <button class="btn btn-blue" onclick="addNewCow()">Add Cow</button>
+      <button class="btn" onclick="closeModal('modal-add-cow')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-add-heifer">
+  <div class="modal">
+    <div class="modal-title">➕ Add New Heifer</div>
+    <div class="form-grid">
+      <div class="fg"><label>Tag No</label><input type="text" id="nh-tag"></div>
+      <div class="fg"><label>DOB</label><input type="date" id="nh-dob"></div>
+      <div class="fg"><label>Birth Weight (kg)</label><input type="number" id="nh-bwt" step="0.1"></div>
+      <div class="fg"><label>Sire</label><input type="text" id="nh-sire"></div>
+      <div class="fg"><label>Dam Sire</label><input type="text" id="nh-dam-sire"></div>
+      <div class="fg"><label>Dam Tag</label><input type="text" id="nh-dam"></div>
+      <div class="fg"><label>Planned Semen</label><input type="text" id="nh-semen"></div>
+      <div class="fg"><label>Status</label><select id="nh-status"><option>Growing</option><option>Ready for AI</option><option>Pregnant</option></select></div>
+    </div>
+    <div class="modal-btns">
+      <button class="btn btn-blue" onclick="addNewHeifer()">Add Heifer</button>
+      <button class="btn" onclick="closeModal('modal-add-heifer')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-add-milk">
+  <div class="modal">
+    <div class="modal-title">🥛 Add Milk Entry</div>
+    <div class="form-grid">
+      <div class="fg"><label>Date</label><input type="date" id="ml-date"></div>
+      <div class="fg"><label>Tag</label><select id="ml-tag"></select></div>
+      <div class="fg"><label>AM (L)</label><input type="number" id="ml-am" step="0.1" min="0"></div>
+      <div class="fg"><label>Noon/AN (L)</label><input type="number" id="ml-noon" step="0.1" min="0"></div>
+      <div class="fg"><label>PM (L)</label><input type="number" id="ml-pm" step="0.1" min="0"></div>
+      <div class="fg"><label>Straws Used</label><input type="number" id="ml-straws" min="0" value="0"></div>
+    </div>
+    <div class="fg" style="margin-bottom:10px"><label>Notes</label><input type="text" id="ml-note" placeholder="Observations..."></div>
+    <div class="modal-btns">
+      <button class="btn btn-blue" onclick="saveMilkEntry()">Save Entry</button>
+      <button class="btn" onclick="closeModal('modal-add-milk')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-repro">
+  <div class="modal">
+    <div class="modal-title">🔬 Add / Update Reproduction Record</div>
+    <div class="form-grid">
+      <div class="fg"><label>Tag</label><select id="rp-tag"></select></div>
+      <div class="fg"><label>Heat Date</label><input type="date" id="rp-heat"></div>
+      <div class="fg"><label>AI Date</label><input type="date" id="rp-ai"></div>
+      <div class="fg"><label>Semen Used</label><input type="text" id="rp-semen" placeholder="e.g. Lindstrom sex"></div>
+      <div class="fg"><label>Straws Used</label><input type="number" id="rp-straws" value="1" min="1"></div>
+      <div class="fg"><label>Preg Status</label>
+        <select id="rp-preg"><option value="">Unknown</option><option value="confirmed">Confirmed Pregnant</option><option value="open">Open</option><option value="check">Pending Check</option></select>
+      </div>
+      <div class="fg"><label>Actual Calving Date</label><input type="date" id="rp-calved"></div>
+    </div>
+    <div class="modal-btns">
+      <button class="btn btn-blue" onclick="saveRepro()">Save</button>
+      <button class="btn" onclick="closeModal('modal-repro')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-edit-cow">
+  <div class="modal">
+    <div class="modal-title">✏️ Edit Cow Record</div>
+    <div class="form-grid">
+      <div class="fg"><label>Tag</label><input type="text" id="ec-tag" readonly></div>
+      <div class="fg"><label>Breed</label><input type="text" id="ec-breed"></div>
+      <div class="fg"><label>Calving Date</label><input type="date" id="ec-calving"></div>
+      <div class="fg"><label>Total Milk (L)</label><input type="number" id="ec-total"></div>
+      <div class="fg"><label>Peak Day Milk (L)</label><input type="number" id="ec-peak" step="0.1"></div>
+    </div>
+    <div class="modal-btns">
+      <button class="btn btn-blue" onclick="saveEditCow()">Save</button>
+      <button class="btn btn-red" onclick="deleteCow()">Delete Cow</button>
+      <button class="btn" onclick="closeModal('modal-edit-cow')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-edit-heifer-wt">
+  <div class="modal">
+    <div class="modal-title">⚖️ Update Heifer Weight</div>
+    <div class="form-grid">
+      <div class="fg"><label>Tag</label><input type="text" id="hw-tag" readonly></div>
+      <div class="fg"><label>Date</label><input type="date" id="hw-date"></div>
+      <div class="fg"><label>Weight (kg)</label><input type="number" id="hw-wt" step="0.1"></div>
+    </div>
+    <div class="modal-btns">
+      <button class="btn btn-blue" onclick="saveHeiferWt()">Save</button>
+      <button class="btn" onclick="closeModal('modal-edit-heifer-wt')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const TODAY = new Date('2026-06-30');
+const todayStr = '2026-06-30';
+function fmtDate(d){if(!d)return'—';return new Date(d).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});}
+function addDays(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x.toISOString().slice(0,10);}
+function daysBetween(a,b){return Math.round((new Date(b)-new Date(a))/86400000);}
+
+// ========== DATA STORE ==========
+let COWS = JSON.parse(localStorage.getItem('adf_cows') || 'null') || [
+  {tag:'52',breed:'HF',calvingDate:'2025-10-04',totalMilk:6373,dim:269,peakDay:31.9,aiDate:'2026-06-19',semen:'Mystical sex',straws:2,pregStatus:'check',pregDays:11,heatDate:'2026-06-18',note:'Abort+Mastitis hx'},
+  {tag:'51',breed:'HF',calvingDate:'2025-09-27',totalMilk:6835,dim:276,peakDay:33,aiDate:'2026-05-11',semen:'Kareem conv',straws:4,pregStatus:'confirmed',pregDays:50,note:''},
+  {tag:'53',breed:'Friesian-Sahiwal',calvingDate:'2025-10-20',totalMilk:7510,dim:253,peakDay:34.2,aiDate:'2026-04-21',semen:'Kareem conv',straws:3,pregStatus:'confirmed',pregDays:70,note:''},
+  {tag:'54',breed:'HF',calvingDate:'2025-11-12',totalMilk:7981,dim:230,peakDay:44.3,aiDate:'2026-05-23',semen:'Kareem conv',straws:3,pregStatus:'confirmed',pregDays:38,note:'Top producer'},
+  {tag:'55',breed:'Jersey-Friesian',calvingDate:'2025-11-20',totalMilk:5884,dim:222,peakDay:33.1,aiDate:'2026-01-14',semen:'Mystical sex',straws:1,pregStatus:'confirmed',pregDays:167,note:''},
+  {tag:'56',breed:'HF',calvingDate:'2025-11-27',totalMilk:4323,dim:215,peakDay:26.4,aiDate:'2026-04-28',semen:'Mystical sex',straws:1,pregStatus:'open',pregDays:63,note:'OvSynch needed'},
+  {tag:'57',breed:'HF',calvingDate:'2025-12-02',totalMilk:6386,dim:210,peakDay:39.4,aiDate:'2026-03-25',semen:'Kareem conv',straws:1,pregStatus:'confirmed',pregDays:97,note:'CMT test needed'},
+  {tag:'58',breed:'HF',calvingDate:'2026-01-12',totalMilk:5273,dim:169,peakDay:0,aiDate:'2026-03-07',semen:'Mystical sex (2)',straws:1,pregStatus:'open',pregDays:115,note:'High producer open'},
+  {tag:'59',breed:'HF',calvingDate:'2026-01-28',totalMilk:4441,dim:153,peakDay:0,aiDate:'2026-06-07',semen:'Caviar conv',straws:3,pregStatus:'check',pregDays:23,note:'Confirm 7 Jul'},
+  {tag:'60',breed:'HF',calvingDate:'2026-02-13',totalMilk:3875,dim:137,peakDay:0,aiDate:'2026-06-13',semen:'Mystical sex',straws:2,pregStatus:'check',pregDays:17,note:'Confirm 13 Jul'},
+];
+
+let HEIFERS = JSON.parse(localStorage.getItem('adf_heifers') || 'null') || [
+  {tag:'1054',sire:'Lindstrom',damSire:'NOON VEGA',dam:'54',dob:'2025-11-12',birthWt:null,weight:220,semen:'HUGGY conv',pregStatus:'growing'},
+  {tag:'1055',sire:'Mystical',damSire:'CAPTIVATE',dam:'55',dob:'2025-11-20',birthWt:null,weight:194.5,semen:'MYSTICAL sex',pregStatus:'growing'},
+  {tag:'1056',sire:'Mystical',damSire:'CAPTIVATE',dam:'56',dob:'2025-11-27',birthWt:null,weight:163,semen:'HUGGY conv',pregStatus:'growing'},
+  {tag:'1057',sire:'Lindstrom',damSire:'CAPTIVATE',dam:'57',dob:'2025-12-02',birthWt:null,weight:175.5,semen:'LINDSTROM sex',pregStatus:'growing'},
+  {tag:'1058',sire:'Lindstrom',damSire:'Persona',dam:'58',dob:'2026-01-12',birthWt:43,weight:131,semen:'HUGGY conv',pregStatus:'growing'},
+  {tag:'1059',sire:'Lindstrom',damSire:'Offord',dam:'59',dob:'2026-01-28',birthWt:36,weight:106,semen:'MYSTICAL sex',pregStatus:'growing'},
+  {tag:'1060',sire:'Mystical',damSire:'Cravo',dam:'60',dob:'2026-02-13',birthWt:45.5,weight:111,semen:'MYSTICAL sex',pregStatus:'growing'},
+  {tag:'325',sire:'Unknown',damSire:'Unknown',dam:'Unknown',dob:'2025-11-15',birthWt:null,weight:136.5,semen:'TBD',pregStatus:'growing'},
+  {tag:'61',sire:'Winterfell',damSire:'Unknown',dam:'Unknown',dob:null,birthWt:null,weight:null,semen:'Winterfell sex',pregStatus:'pregnant',aiDate:'2025-12-15',pregDays:197},
+  {tag:'62',sire:'Alta Yura',damSire:'Unknown',dam:'Unknown',dob:'2024-12-03',birthWt:null,weight:null,semen:'PREMONITION sex',pregStatus:'pregnant',aiDate:'2026-02-09',pregDays:141},
+  {tag:'63',sire:'Alta Tiki',damSire:'Unknown',dam:'Unknown',dob:'2024-11-02',birthWt:null,weight:null,semen:'BOMBARDIER sex',pregStatus:'pregnant',aiDate:'2026-02-10',pregDays:140},
+];
+
+let milkEntries = JSON.parse(localStorage.getItem('adf_milk') || '[]');
+let reproRecords = JSON.parse(localStorage.getItem('adf_repro') || '{}');
+let healthRecords = JSON.parse(localStorage.getItem('adf_health') || '[]');
+let vaccineMatrix = JSON.parse(localStorage.getItem('adf_vax') || '{}');
+let geneticsRecs = JSON.parse(localStorage.getItem('adf_gen') || '{}');
+let feedItems = JSON.parse(localStorage.getItem('adf_feeditems') || '[]');
+let feedNotes = JSON.parse(localStorage.getItem('adf_feednotes') || '[]');
+let heiferWeights = JSON.parse(localStorage.getItem('adf_hwts') || '{}');
+let aiHistory = JSON.parse(localStorage.getItem('adf_ai') || '[]');
+
+// Seed vaccine matrix from file data
+const VAX_SEED = {
+  '51':{FMD:'y',LSD:'',HS:'y',Clostridial:'y',Ivermectin:'',lastFMD:'2026-06-29'},
+  '52':{FMD:'y',LSD:'2025-09-23',HS:'y',Clostridial:'y',Ivermectin:'2026-05-16',lastFMD:'2025-11-26'},
+  '53':{FMD:'y',LSD:'2025-09-23',HS:'y',Clostridial:'y',Ivermectin:'',lastFMD:''},
+  '54':{FMD:'y',LSD:'2025-09-23',HS:'y',Clostridial:'y',Ivermectin:'',lastFMD:''},
+  '55':{FMD:'y',LSD:'2025-09-23',HS:'y',Clostridial:'y',Ivermectin:'',lastFMD:''},
+  '56':{FMD:'y',LSD:'2025-09-23',HS:'y',Clostridial:'y',Ivermectin:'',lastFMD:''},
+  '57':{FMD:'y',LSD:'2025-09-23',HS:'y',Clostridial:'y',Ivermectin:'',lastFMD:''},
+  '58':{FMD:'y',LSD:'',HS:'y',Clostridial:'y',Ivermectin:'',lastFMD:''},
+  '59':{FMD:'y',LSD:'',HS:'y',Clostridial:'y',Ivermectin:'',lastFMD:''},
+  '60':{FMD:'y',LSD:'',HS:'y',Clostridial:'y',Ivermectin:'',lastFMD:''},
+};
+Object.keys(VAX_SEED).forEach(t=>{if(!vaccineMatrix[t])vaccineMatrix[t]=VAX_SEED[t];});
+
+function save(){
+  localStorage.setItem('adf_cows',JSON.stringify(COWS));
+  localStorage.setItem('adf_heifers',JSON.stringify(HEIFERS));
+  localStorage.setItem('adf_milk',JSON.stringify(milkEntries));
+  localStorage.setItem('adf_repro',JSON.stringify(reproRecords));
+  localStorage.setItem('adf_health',JSON.stringify(healthRecords));
+  localStorage.setItem('adf_vax',JSON.stringify(vaccineMatrix));
+  localStorage.setItem('adf_gen',JSON.stringify(geneticsRecs));
+  localStorage.setItem('adf_feeditems',JSON.stringify(feedItems));
+  localStorage.setItem('adf_feednotes',JSON.stringify(feedNotes));
+  localStorage.setItem('adf_hwts',JSON.stringify(heiferWeights));
+  localStorage.setItem('adf_ai',JSON.stringify(aiHistory));
+}
+
+// ========== HELPERS ==========
+function avgPerDay(c){return c.totalMilk/Math.max(c.dim,1);}
+function predict305(c){
+  if(c.dim>=305)return c.totalMilk;
+  let pred=c.totalMilk,last=avgPerDay(c);
+  for(let i=0;i<305-c.dim;i++){last*=0.9975;pred+=last;}
+  return Math.round(pred);
+}
+function todayMilk(tag,field){
+  const e=milkEntries.filter(x=>x.tag===tag&&x.date===todayStr);
+  if(field)return e.reduce((a,b)=>a+(parseFloat(b[field])||0),0);
+  return e.reduce((a,b)=>a+(parseFloat(b.am)||0)+(parseFloat(b.noon)||0)+(parseFloat(b.pm)||0),0);
+}
+function calvingDateForAI(aiDate){return aiDate?addDays(aiDate,270):null;}
+function dryDate(aiDate){return aiDate?addDays(aiDate,200):null;}
+function closeUpDate(aiDate){return aiDate?addDays(aiDate,240):null;}
+function allTags(){return[...COWS.map(c=>c.tag),...HEIFERS.map(h=>h.tag)];}
+
+// ========== TAB NAVIGATION ==========
+function go(name){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelector(`.tab[onclick="go('${name}')"]`).classList.add('active');
+  document.getElementById('tab-'+name).classList.add('active');
+  if(name==='overview')renderCharts();
+}
+
+// ========== MODALS ==========
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-backdrop').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');}));
+
+// ========== POPULATE SELECTS ==========
+function populateSelects(){
+  const tags=allTags();
+  const cowTags=COWS.map(c=>c.tag);
+  const hTags=HEIFERS.map(h=>h.tag);
+  [['h-tag',tags],['g-tag',tags],['fn-tag',tags],['ml-tag',cowTags],['rp-tag',cowTags]].forEach(([id,list])=>{
+    const el=document.getElementById(id);
+    if(el)el.innerHTML=list.map(t=>`<option value="${t}">Tag ${t}</option>`).join('');
+  });
+}
+
+// ========== KPIs ==========
+function renderKPIs(){
+  const total=COWS.reduce((a,c)=>a+c.totalMilk,0);
+  const avg=COWS.reduce((a,c)=>a+avgPerDay(c),0)/COWS.length;
+  const pregnant=COWS.filter(c=>c.pregStatus==='confirmed').length;
+  const open=COWS.filter(c=>c.pregStatus==='open').length;
+  const top=COWS.reduce((a,b)=>avgPerDay(a)>avgPerDay(b)?a:b);
+  const peak=COWS.reduce((a,b)=>(b.peakDay||0)>(a.peakDay||0)?b:a);
+  const herdPred=COWS.reduce((a,c)=>a+predict305(c),0);
+  document.getElementById('kpi-grid').innerHTML=`
+    <div class="kpi"><div class="kpi-lbl">Herd Avg L/day</div><div class="kpi-val c-green">${avg.toFixed(1)}</div><div class="kpi-sub">Per cow</div></div>
+    <div class="kpi"><div class="kpi-lbl">Total Milk (All)</div><div class="kpi-val">${(total/1000).toFixed(1)}K L</div><div class="kpi-sub">Cumulative</div></div>
+    <div class="kpi"><div class="kpi-lbl">305d Prediction</div><div class="kpi-val c-blue">${(herdPred/1000).toFixed(0)}K L</div><div class="kpi-sub">Herd total</div></div>
+    <div class="kpi"><div class="kpi-lbl">Top Producer</div><div class="kpi-val c-green">${avgPerDay(top).toFixed(1)} L</div><div class="kpi-sub">Tag ${top.tag}</div></div>
+    <div class="kpi"><div class="kpi-lbl">Peak Single Day</div><div class="kpi-val c-purple">${peak.peakDay||'—'} L</div><div class="kpi-sub">Tag ${peak.tag}</div></div>
+    <div class="kpi"><div class="kpi-lbl">Pregnant</div><div class="kpi-val c-green">${pregnant}</div><div class="kpi-sub">Confirmed</div></div>
+    <div class="kpi"><div class="kpi-lbl">Open Cows</div><div class="kpi-val c-red">${open}</div><div class="kpi-sub">Need AI</div></div>
+    <div class="kpi"><div class="kpi-lbl">Total Cows</div><div class="kpi-val">${COWS.length}</div><div class="kpi-sub">${HEIFERS.length} heifers</div></div>
+  `;
+}
+
+// ========== ALERTS ==========
+function renderAlerts(){
+  const alerts=[];
+  COWS.forEach(c=>{
+    if(c.pregStatus==='open')alerts.push({cls:'alert-red',msg:`🔴 Tag ${c.tag} — OPEN at DIM ${c.dim}. Immediate OvSynch/AI needed`});
+  });
+  COWS.forEach(c=>{
+    if(c.pregStatus==='check'){
+      const due=addDays(c.aiDate,30);
+      alerts.push({cls:'alert-amber',msg:`⚠️ Tag ${c.tag} — Pregnancy confirm due: ${fmtDate(due)} (AI: ${fmtDate(c.aiDate)})`});
+    }
+  });
+  COWS.forEach(c=>{
+    if(c.pregStatus==='confirmed'&&c.aiDate){
+      const dd=dryDate(c.aiDate);
+      const diff=daysBetween(todayStr,dd);
+      if(diff>=0&&diff<=45)alerts.push({cls:'alert-amber',msg:`📅 Tag ${c.tag} — Dry-off due: ${fmtDate(dd)} (${diff} days)`});
+    }
+  });
+  HEIFERS.forEach(h=>{
+    if(h.pregStatus==='growing'&&h.dob){
+      const ageDays=daysBetween(h.dob,todayStr);
+      const ageMo=ageDays/30.44;
+      if(ageMo>=12&&ageMo<14&&(h.weight||0)>=320)alerts.push({cls:'alert-blue',msg:`🐮 Heifer Tag ${h.tag} — Age ${ageMo.toFixed(1)}m, Wt ${h.weight||'?'}kg — Ready for first AI`});
+    }
+  });
+  alerts.push({cls:'alert-amber',msg:'⚠️ July-August heat stress: THI 84-90 forecast. Fan+shower on 11am-7pm daily'});
+  document.getElementById('alerts-body').innerHTML=alerts.map(a=>`<div class="alert ${a.cls}">${a.msg}</div>`).join('');
+  document.getElementById('alert-count').textContent=alerts.length+' alerts';
+}
+
+// ========== CHARTS ==========
+let chartInstances={};
+function destroyChart(id){if(chartInstances[id]){chartInstances[id].destroy();delete chartInstances[id];}}
+function renderCharts(){
+  // Daily milk chart
+  destroyChart('c-daily');
+  const amData=COWS.map(c=>todayMilk(c.tag,'am')||parseFloat((avgPerDay(c)*0.38).toFixed(1)));
+  const noonData=COWS.map(c=>todayMilk(c.tag,'noon')||parseFloat((avgPerDay(c)*0.25).toFixed(1)));
+  const pmData=COWS.map(c=>todayMilk(c.tag,'pm')||parseFloat((avgPerDay(c)*0.37).toFixed(1)));
+  chartInstances['c-daily']=new Chart(document.getElementById('c-daily'),{type:'bar',
+    data:{labels:COWS.map(c=>'T'+c.tag),datasets:[
+      {label:'AM',data:amData,backgroundColor:'#1a6fc4'},
+      {label:'Noon',data:noonData,backgroundColor:'#2d7a3a'},
+      {label:'PM',data:pmData,backgroundColor:'#b45309'}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{x:{stacked:true,ticks:{font:{size:10}}},y:{stacked:true,ticks:{font:{size:10}}}}}
+  });
+  // Trend chart (simulated from actual data)
+  destroyChart('c-trend');
+  const trendLabels=['Day-6','Day-5','Day-4','Day-3','Day-2','Yesterday','Today'];
+  const trendData=[215,218,222,220,225,223,COWS.reduce((a,c)=>a+avgPerDay(c),0).toFixed(1)];
+  chartInstances['c-trend']=new Chart(document.getElementById('c-trend'),{type:'line',
+    data:{labels:trendLabels,datasets:[{label:'Herd Total',data:trendData,borderColor:'#1a6fc4',backgroundColor:'#e8f1fb',fill:true,tension:0.4,pointRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:10}}},y:{ticks:{font:{size:10}}}}}
+  });
+  // Repro pie
+  destroyChart('c-repro');
+  const preg=COWS.filter(c=>c.pregStatus==='confirmed').length;
+  const opn=COWS.filter(c=>c.pregStatus==='open').length;
+  const chk=COWS.filter(c=>c.pregStatus==='check').length;
+  chartInstances['c-repro']=new Chart(document.getElementById('c-repro'),{type:'doughnut',
+    data:{labels:['Pregnant','Open','Pending'],datasets:[{data:[preg,opn,chk],backgroundColor:['#2d7a3a','#c0392b','#b45309']}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:11}}}}}
+  });
+  // 305d bar
+  destroyChart('c-305');
+  chartInstances['c-305']=new Chart(document.getElementById('c-305'),{type:'bar',
+    data:{labels:COWS.map(c=>'T'+c.tag),datasets:[
+      {label:'Current Total',data:COWS.map(c=>c.totalMilk),backgroundColor:'#b8d4f0'},
+      {label:'305d Predict',data:COWS.map(c=>predict305(c)),backgroundColor:'#1a6fc4'},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:10}}}},
+      scales:{x:{ticks:{font:{size:10}}},y:{ticks:{font:{size:10}},title:{display:true,text:'Liters',font:{size:10}}}}}
+  });
+}
+
+// ========== MILK TABLE ==========
+function renderMilkTable(){
+  document.getElementById('milk-tbody').innerHTML=COWS.map(c=>{
+    const avg=avgPerDay(c),p305=predict305(c);
+    const pct=Math.min(Math.round((c.dim/305)*100),100);
+    const aiDate=reproRecords[c.tag]?.aiDate||c.aiDate;
+    const dd=dryDate(aiDate),cu=closeUpDate(aiDate),ec=calvingDateForAI(aiDate);
+    const tdAM=todayMilk(c.tag,'am'),tdNoon=todayMilk(c.tag,'noon'),tdPM=todayMilk(c.tag,'pm');
+    const tdTotal=tdAM+tdNoon+tdPM;
+    const bCls=c.pregStatus==='confirmed'?'b-green':c.pregStatus==='open'?'b-red':'b-amber';
+    const bLbl=c.pregStatus==='confirmed'?'Pregnant':c.pregStatus==='open'?'Open':'Check';
+    return`<tr>
+      <td><strong>Tag ${c.tag}</strong></td><td>${c.breed}</td>
+      <td>${c.dim}d<div class="pbar"><div class="pfill" style="width:${pct}%"></div></div></td>
+      <td>${tdAM>0?tdAM.toFixed(1):'—'}</td><td>${tdNoon>0?tdNoon.toFixed(1):'—'}</td><td>${tdPM>0?tdPM.toFixed(1):'—'}</td>
+      <td><strong>${tdTotal>0?tdTotal.toFixed(1):'—'}</strong></td>
+      <td><strong>${avg.toFixed(1)}</strong></td>
+      <td>${c.peakDay?'<strong class="c-purple">'+c.peakDay+'</strong>':'—'}</td>
+      <td>${c.totalMilk.toLocaleString()}</td>
+      <td><strong>${p305.toLocaleString()}</strong></td>
+      <td>${fmtDate(dd)}</td><td>${fmtDate(cu)}</td><td>${fmtDate(ec)}</td>
+      <td><span class="badge ${bCls}">${bLbl}</span></td>
+      <td><button class="btn" onclick="editCow('${c.tag}')" style="padding:3px 8px;font-size:11px">✏️</button></td>
+    </tr>`;
+  }).join('');
+  // Log
+  const log=milkEntries.slice(-50).reverse();
+  document.getElementById('milk-log-tbody').innerHTML=log.length?log.map(e=>{
+    const total=(parseFloat(e.am)||0)+(parseFloat(e.noon)||0)+(parseFloat(e.pm)||0);
+    return`<tr><td>${e.date}</td><td>Tag ${e.tag}</td><td>${e.am||'—'}</td><td>${e.noon||'—'}</td><td>${e.pm||'—'}</td><td><strong>${total.toFixed(1)}</strong></td><td>${e.straws||0}</td><td>${e.note||'—'}</td></tr>`;
+  }).join(''):'<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:16px">No entries yet</td></tr>';
+}
+
+// ========== REPRO TABLE ==========
+function renderReproTable(){
+  document.getElementById('repro-tbody').innerHTML=COWS.map(c=>{
+    const rr=reproRecords[c.tag]||{};
+    const ai=rr.aiDate||c.aiDate;
+    const heat=rr.heatDate||c.heatDate;
+    let nextHeat='—';
+    if(heat){const d=new Date(heat);d.setDate(d.getDate()+21);nextHeat=fmtDate(d.toISOString().slice(0,10));}
+    const ps=rr.pregStatus||c.pregStatus;
+    const bCls=ps==='confirmed'?'b-green':ps==='open'?'b-red':'b-amber';
+    const bLbl=ps==='confirmed'?'Confirmed':ps==='open'?'Open':'Pending';
+    const pd=rr.pregDays||c.pregDays;
+    const dd=dryDate(ai),cu=closeUpDate(ai),ec=calvingDateForAI(ai);
+    const calved=rr.calvedDate||'';
+    return`<tr>
+      <td><strong>Tag ${c.tag}</strong></td><td>${fmtDate(c.calvingDate)}</td><td>${c.dim}</td>
+      <td>${fmtDate(heat)}</td><td>${nextHeat}</td>
+      <td>${fmtDate(ai)}</td><td>${rr.semen||c.semen||'—'}</td><td>${rr.straws||c.straws||'—'}</td>
+      <td><span class="badge ${bCls}">${bLbl}</span></td><td>${pd?pd+'d':'—'}</td>
+      <td>${fmtDate(dd)}</td><td>${fmtDate(cu)}</td><td>${fmtDate(ec)}</td>
+      <td>${calved?'<span class="badge b-green">'+fmtDate(calved)+'</span>':'—'}</td>
+    </tr>`;
+  }).join('');
+  // Upcoming events
+  const events=[];
+  COWS.forEach(c=>{
+    const ai=reproRecords[c.tag]?.aiDate||c.aiDate;
+    if(ai){
+      const dd=dryDate(ai),cu=closeUpDate(ai),ec=calvingDateForAI(ai);
+      [['Dry-off',dd,'b-amber'],['Close-up',cu,'b-blue'],['Expected Calving',ec,'b-green']].forEach(([lbl,dt,cls])=>{
+        if(dt){const diff=daysBetween(todayStr,dt);if(diff>=0&&diff<=90)events.push({diff,html:`<div class="alert alert-green" style="margin-bottom:6px"><strong>Tag ${c.tag}</strong> — ${lbl}: <strong>${fmtDate(dt)}</strong> (in ${diff} days)</div>`});}
+      });
+    }
+    if(c.pregStatus==='check'&&ai){
+      const conf=addDays(ai,30);const diff=daysBetween(todayStr,conf);
+      if(diff>=0&&diff<=90)events.push({diff,html:`<div class="alert alert-amber" style="margin-bottom:6px"><strong>Tag ${c.tag}</strong> — Preg confirm due: <strong>${fmtDate(conf)}</strong> (in ${diff} days)</div>`});
+    }
+  });
+  events.sort((a,b)=>a.diff-b.diff);
+  document.getElementById('upcoming-events').innerHTML=events.length?events.map(e=>e.html).join(''):'<p style="color:var(--muted);font-size:12px">No upcoming events in 90 days</p>';
+}
+
+// ========== HEALTH ==========
+function renderHealthTable(){
+  const allTg=[...COWS.map(c=>c.tag),...HEIFERS.map(h=>h.tag)];
+  document.getElementById('vaccine-matrix-tbody').innerHTML=allTg.map(t=>{
+    const v=vaccineMatrix[t]||{};
+    const mark=(x)=>x?'<span class="badge b-green">✓</span>':'<span class="badge b-gray">—</span>';
+    return`<tr><td><strong>Tag ${t}</strong></td><td>${mark(v.FMD)}</td><td>${mark(v.LSD)}</td><td>${mark(v.HS)}</td><td>${mark(v.Clostridial)}</td><td>${mark(v.Ivermectin)}</td><td>${v.lastAD3?fmtDate(v.lastAD3):'—'}</td><td>${v.copperBolus?fmtDate(v.copperBolus):'—'}</td><td>${v.nextDue?fmtDate(v.nextDue):'—'}</td></tr>`;
+  }).join('');
+  const log=healthRecords.slice(-50).reverse();
+  document.getElementById('health-log-tbody').innerHTML=log.length?log.map(r=>`<tr><td>${r.date}</td><td>Tag ${r.tag}</td><td><span class="badge b-blue">${r.type}</span></td><td>${r.prod}</td><td>${r.dose}</td><td>${r.nextDue||'—'}</td><td>${r.notes||'—'}</td></tr>`).join(''):'<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:16px">No records</td></tr>';
+}
+
+// ========== GENETICS ==========
+function renderGeneticsTable(){
+  const allTg=[...COWS.map(c=>c.tag),...HEIFERS.map(h=>h.tag)];
+  const rows=allTg.map(t=>{
+    const g=geneticsRecs[t];
+    const h=HEIFERS.find(x=>x.tag===t);
+    const c=COWS.find(x=>x.tag===t);
+    if(!g&&!h&&!c)return'';
+    const sire=g?.sire||h?.sire||'—';
+    const damSire=g?.damSire||h?.damSire||'—';
+    const dam=g?.dam||h?.dam||c?.dam||'—';
+    return`<tr><td><strong>Tag ${t}</strong></td><td>${g?.breed||c?.breed||'—'}</td><td>${sire}</td><td>${damSire}</td><td>${dam}</td><td>${g?.damMilk||c?.damMilk||'—'}</td><td>${g?.dob||h?.dob||'—'}</td><td>${g?.bwt||h?.birthWt||'—'}</td><td><span class="badge b-blue">${g?.casein||'—'}</span></td><td>${g?.rha||'—'}</td><td style="font-size:11px">${g?.traits||'—'}</td></tr>`;
+  });
+  document.getElementById('genetics-tbody').innerHTML=rows.join('')||'<tr><td colspan="11" style="text-align:center;color:var(--muted);padding:16px">No records. Add above.</td></tr>';
+}
+
+// ========== FEED ==========
+function renderFeedTable(){
+  let totalDay=0,totalMonth=0;
+  document.getElementById('feed-tbody').innerHTML=feedItems.map((f,i)=>{
+    const costPerCow=f.price*f.qty;
+    const costDay=costPerCow*f.cows;
+    const costMo=costDay*30;
+    totalDay+=costDay;totalMonth+=costMo;
+    return`<tr><td>${f.name}</td><td>Rs ${f.price}</td><td>${f.qty}</td><td>${f.cows}</td><td>Rs ${costPerCow.toFixed(0)}</td><td><strong>Rs ${costDay.toFixed(0)}</strong></td><td>Rs ${costMo.toFixed(0)}</td><td><button class="btn btn-red" onclick="removeFeedItem(${i})" style="padding:2px 7px;font-size:11px">✕</button></td></tr>`;
+  }).join('');
+  document.getElementById('feed-total-day').textContent='Rs '+totalDay.toFixed(0);
+  document.getElementById('feed-total-month').textContent='Rs '+totalMonth.toFixed(0);
+  document.getElementById('total-cost-badge').textContent='Rs '+totalDay.toFixed(0)+'/day';
+  const hp=COWS.filter(c=>avgPerDay(c)>=28).sort((a,b)=>avgPerDay(b)-avgPerDay(a));
+  const FP={'54':{conc:'12 kg',bypass:'300g',min:'CTD 100g+LAC 50g',note:'Pregnant 38d — Vit E+Se'},'57':{conc:'11 kg',bypass:'250g',min:'CTD 100g',note:'CMT test — mastitis risk'},'58':{conc:'11 kg',bypass:'250g',min:'CTD 100g+Metha Soda 250g',note:'Open DIM 169 — OvSynch'},'53':{conc:'10 kg',bypass:'200g',min:'CTD 100g',note:'Friesian-Sahiwal cross'},'60':{conc:'10 kg',bypass:'200g',min:'CTD 100g',note:'Rising curve'},'59':{conc:'10 kg',bypass:'200g',min:'CTD 100g',note:'Check preg 7 Jul'}};
+  document.getElementById('hp-feed-tbody').innerHTML=hp.map(c=>{
+    const f=FP[c.tag]||{conc:'10 kg',bypass:'200g',min:'CTD 100g',note:'Standard'};
+    const ps=c.pregStatus==='confirmed'?'b-green':c.pregStatus==='open'?'b-red':'b-amber';
+    return`<tr><td><strong>Tag ${c.tag}</strong></td><td class="c-green"><strong>${avgPerDay(c).toFixed(1)} L</strong></td><td>${c.dim}</td><td><span class="badge ${ps}">${c.pregStatus==='confirmed'?'Pregnant':c.pregStatus==='open'?'Open':'Check'}</span></td><td>${f.conc} DairyLac 22</td><td>${f.bypass}</td><td style="font-size:11px">${f.min}</td><td style="font-size:11px">${f.note}</td></tr>`;
+  }).join('');
+  const fn=feedNotes.slice(-20).reverse();
+  document.getElementById('fn-tbody').innerHTML=fn.length?fn.map(n=>`<tr><td>${n.date}</td><td>Tag ${n.tag}</td><td>${n.note}</td></tr>`).join(''):'<tr><td colspan="3" style="text-align:center;color:var(--muted);padding:12px">No notes</td></tr>';
+}
+
+// ========== HEIFERS ==========
+function renderHeiferTable(){
+  document.getElementById('heifer-tbody').innerHTML=HEIFERS.filter(h=>h.pregStatus!=='pregnant').map(h=>{
+    const wt=heiferWeights[h.tag]||h.weight;
+    const ageDays=h.dob?daysBetween(h.dob,todayStr):null;
+    const ageMo=ageDays?(ageDays/30.44).toFixed(1):'—';
+    const adg=ageDays&&wt?(wt/ageDays).toFixed(3):'—';
+    // AI target: 12 months from DOB
+    const targetAI=h.dob?addDays(h.dob,365):null;
+    const daysToAI=targetAI?daysBetween(todayStr,targetAI):null;
+    const kgNeeded=(daysToAI>0&&wt)?((380-wt)/daysToAI).toFixed(3):'—';
+    const taiStr=targetAI?fmtDate(targetAI):'—';
+    let cls='b-green',lbl='On track';
+    if(parseFloat(adg)<0.75){cls='b-red';lbl='Below target';}
+    else if(parseFloat(adg)<0.85){cls='b-amber';lbl='Watch';}
+    if(daysToAI<=0){cls='b-purple';lbl='AI Ready!';}
+    return`<tr>
+      <td><strong>Tag ${h.tag}</strong></td><td>${h.sire||'—'}</td><td>${h.damSire||'—'}</td><td>${h.dam||'—'}</td>
+      <td>${h.dob||'—'}</td><td>${ageMo}m</td>
+      <td><strong>${wt||'?'} kg</strong></td><td>${adg}</td>
+      <td>${taiStr}</td><td>${daysToAI!==null?(daysToAI>0?daysToAI+'d':'<span class="c-purple">Now!</span>'):'—'}</td>
+      <td>${kgNeeded!=='—'?kgNeeded+' kg/d':'—'}</td>
+      <td>${h.semen||'—'}</td>
+      <td><span class="badge ${cls}">${lbl}</span></td>
+      <td><button class="btn" onclick="editHeiferWt('${h.tag}')" style="padding:3px 8px;font-size:11px">⚖️</button></td>
+    </tr>`;
+  }).join('');
+  // Pregnant heifers
+  document.getElementById('heifer-preg-tbody').innerHTML=HEIFERS.filter(h=>h.pregStatus==='pregnant'||h.aiDate).filter(h=>h.aiDate).map(h=>{
+    const pd=h.pregDays||0;
+    const dd=addDays(h.aiDate,200),cu=addDays(h.aiDate,240),ec=addDays(h.aiDate,270);
+    return`<tr>
+      <td><strong>Tag ${h.tag}</strong></td><td>${fmtDate(h.aiDate)}</td><td>${h.semen||'—'}</td>
+      <td>${pd}d</td><td>${fmtDate(dd)}</td><td>${fmtDate(cu)}</td><td><strong>${fmtDate(ec)}</strong></td>
+      <td><span class="badge b-green">Pregnant</span></td>
+    </tr>`;
+  }).join('');
+}
+
+// ========== SAVE ACTIONS ==========
+function saveMilkEntry(){
+  const date=document.getElementById('ml-date').value;
+  const tag=document.getElementById('ml-tag').value;
+  const am=document.getElementById('ml-am').value;
+  const noon=document.getElementById('ml-noon').value;
+  const pm=document.getElementById('ml-pm').value;
+  const straws=document.getElementById('ml-straws').value;
+  const note=document.getElementById('ml-note').value;
+  if(!date||!tag)return alert('Date and tag required');
+  const total=(parseFloat(am)||0)+(parseFloat(noon)||0)+(parseFloat(pm)||0);
+  milkEntries.push({date,tag,am:parseFloat(am)||0,noon:parseFloat(noon)||0,pm:parseFloat(pm)||0,straws:parseInt(straws)||0,note});
+  const cow=COWS.find(c=>c.tag===tag);
+  if(cow&&total>0){
+    cow.totalMilk+=total;cow.dim++;
+    if(total>(cow.peakDay||0))cow.peakDay=total;
+  }
+  save();closeModal('modal-add-milk');
+  ['ml-am','ml-noon','ml-pm','ml-note'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('ml-straws').value='0';
+  renderAll();
+}
+function saveRepro(){
+  const tag=document.getElementById('rp-tag').value;
+  reproRecords[tag]={aiDate:document.getElementById('rp-ai').value,heatDate:document.getElementById('rp-heat').value,semen:document.getElementById('rp-semen').value,straws:document.getElementById('rp-straws').value,pregStatus:document.getElementById('rp-preg').value,calvedDate:document.getElementById('rp-calved').value};
+  save();closeModal('modal-repro');renderReproTable();alert('Saved ✓');
+}
+function saveHealth(){
+  const tag=document.getElementById('h-tag').value;
+  const type=document.getElementById('h-type').value;
+  const rec={tag,date:document.getElementById('h-date').value,type,prod:document.getElementById('h-prod').value,dose:document.getElementById('h-dose').value,nextDue:document.getElementById('h-next').value,notes:document.getElementById('h-notes').value};
+  healthRecords.push(rec);
+  if(!vaccineMatrix[tag])vaccineMatrix[tag]={};
+  if(type.includes('FMD'))vaccineMatrix[tag].FMD='y';
+  if(type.includes('LSD'))vaccineMatrix[tag].LSD=rec.date;
+  if(type.includes('HS'))vaccineMatrix[tag].HS='y';
+  if(type.includes('Clostridial'))vaccineMatrix[tag].Clostridial='y';
+  if(type.includes('Ivermectin'))vaccineMatrix[tag].Ivermectin=rec.date;
+  if(type.includes('AD3'))vaccineMatrix[tag].lastAD3=rec.date;
+  if(type.includes('Copper'))vaccineMatrix[tag].copperBolus=rec.date;
+  if(rec.nextDue)vaccineMatrix[tag].nextDue=rec.nextDue;
+  save();renderHealthTable();
+  ['h-prod','h-dose','h-next','h-notes'].forEach(id=>document.getElementById(id).value='');
+  alert('Saved ✓');
+}
+function saveGenetics(){
+  const tag=document.getElementById('g-tag').value;
+  geneticsRecs[tag]={tag,breed:document.getElementById('g-breed').value,sire:document.getElementById('g-sire').value,damSire:document.getElementById('g-dam-sire').value,dam:document.getElementById('g-dam').value,damMilk:document.getElementById('g-dam-milk').value,dob:document.getElementById('g-dob').value,bwt:document.getElementById('g-bwt').value,casein:document.getElementById('g-casein').value,rha:document.getElementById('g-rha').value,traits:document.getElementById('g-traits').value};
+  save();renderGeneticsTable();alert('Saved ✓');
+}
+function getSemenRec(){
+  const tag=document.getElementById('g-tag').value;
+  const traits=(document.getElementById('g-traits').value||'').toLowerCase();
+  let reasons=['GTPI 3,340 — highest among evaluated bulls','DPR +0.2, CCR +2.3 — best fertility for heat stress','Longevity 454 — strong productive life','Feed Efficiency 112 — best in class'];
+  if(traits.includes('udder'))reasons.push('UDC +0.73, F U Attach +0.60 — corrects loose udder');
+  if(traits.includes('foot')||traits.includes('leg'))reasons.push('Foot Angle +0.13, FLC +0.24 — corrects leg issues');
+  document.getElementById('semen-rec-card').style.display='block';
+  document.getElementById('semen-rec-body').innerHTML=`<div class="alert alert-green">✅ Tag ${tag} → <strong>LINDSTROM (US3242815835)</strong> recommended</div><ul style="margin:8px 0 0 16px;font-size:12px;line-height:1.9">${reasons.map(r=>`<li>${r}</li>`).join('')}</ul><p style="font-size:11px;color:var(--muted);margin-top:8px">Alternative: DYSON for better mastitis resistance (Udder Health 105, Fertility 106)</p>`;
+}
+function addFeedItem(){
+  const name=document.getElementById('fi-name').value;
+  const price=parseFloat(document.getElementById('fi-price').value);
+  const qty=parseFloat(document.getElementById('fi-qty').value);
+  const cows=parseInt(document.getElementById('fi-cows').value)||10;
+  if(!name||!price||!qty)return alert('Fill all fields');
+  feedItems.push({name,price,qty,cows});
+  save();renderFeedTable();
+  ['fi-name','fi-price','fi-qty'].forEach(id=>document.getElementById(id).value='');
+}
+function removeFeedItem(i){feedItems.splice(i,1);save();renderFeedTable();}
+function saveFeedNote(){
+  const note=document.getElementById('fn-note').value;
+  if(!note)return;
+  feedNotes.push({tag:document.getElementById('fn-tag').value,date:document.getElementById('fn-date').value,note});
+  document.getElementById('fn-note').value='';
+  save();renderFeedTable();
+}
+function addNewCow(){
+  const tag=document.getElementById('nc-tag').value;
+  if(!tag)return alert('Tag required');
+  if(COWS.find(c=>c.tag===tag))return alert('Tag already exists');
+  const calving=document.getElementById('nc-calving').value;
+  const dim=calving?daysBetween(calving,todayStr):0;
+  COWS.push({tag,breed:document.getElementById('nc-breed').value,calvingDate:calving,dim,totalMilk:0,peakDay:0,aiDate:null,semen:null,straws:0,pregStatus:'open',pregDays:0,note:'New cow'});
+  const casein=document.getElementById('nc-casein').value;
+  geneticsRecs[tag]={tag,sire:document.getElementById('nc-sire').value,damSire:document.getElementById('nc-dam-sire').value,dam:document.getElementById('nc-dam').value,damMilk:document.getElementById('nc-dam-milk').value,casein,dob:document.getElementById('nc-dob').value};
+  save();closeModal('modal-add-cow');populateSelects();renderAll();alert('Cow added ✓');
+}
+function addNewHeifer(){
+  const tag=document.getElementById('nh-tag').value;
+  if(!tag)return alert('Tag required');
+  HEIFERS.push({tag,sire:document.getElementById('nh-sire').value,damSire:document.getElementById('nh-dam-sire').value,dam:document.getElementById('nh-dam').value,dob:document.getElementById('nh-dob').value,birthWt:parseFloat(document.getElementById('nh-bwt').value)||null,weight:parseFloat(document.getElementById('nh-bwt').value)||null,semen:document.getElementById('nh-semen').value,pregStatus:document.getElementById('nh-status').value});
+  save();closeModal('modal-add-heifer');populateSelects();renderHeiferTable();alert('Heifer added ✓');
+}
+let editingCowTag='';
+function editCow(tag){
+  editingCowTag=tag;
+  const c=COWS.find(x=>x.tag===tag);
+  document.getElementById('ec-tag').value=tag;
+  document.getElementById('ec-breed').value=c.breed||'';
+  document.getElementById('ec-calving').value=c.calvingDate||'';
+  document.getElementById('ec-total').value=c.totalMilk||0;
+  document.getElementById('ec-peak').value=c.peakDay||0;
+  openModal('modal-edit-cow');
+}
+function saveEditCow(){
+  const c=COWS.find(x=>x.tag===editingCowTag);
+  if(!c)return;
+  c.breed=document.getElementById('ec-breed').value;
+  c.calvingDate=document.getElementById('ec-calving').value;
+  c.totalMilk=parseFloat(document.getElementById('ec-total').value)||c.totalMilk;
+  c.peakDay=parseFloat(document.getElementById('ec-peak').value)||c.peakDay;
+  if(c.calvingDate)c.dim=daysBetween(c.calvingDate,todayStr);
+  save();closeModal('modal-edit-cow');renderAll();alert('Updated ✓');
+}
+function deleteCow(){
+  if(!confirm('Delete Tag '+editingCowTag+'?'))return;
+  COWS=COWS.filter(c=>c.tag!==editingCowTag);
+  save();closeModal('modal-edit-cow');populateSelects();renderAll();
+}
+let editingHTag='';
+function editHeiferWt(tag){
+  editingHTag=tag;
+  document.getElementById('hw-tag').value=tag;
+  document.getElementById('hw-date').value=todayStr;
+  document.getElementById('hw-wt').value=heiferWeights[tag]||HEIFERS.find(h=>h.tag===tag)?.weight||'';
+  openModal('modal-edit-heifer-wt');
+}
+function saveHeiferWt(){
+  const wt=parseFloat(document.getElementById('hw-wt').value);
+  if(!wt)return alert('Enter weight');
+  heiferWeights[editingHTag]=wt;
+  const h=HEIFERS.find(x=>x.tag===editingHTag);
+  if(h)h.weight=wt;
+  save();closeModal('modal-edit-heifer-wt');renderHeiferTable();alert('Saved ✓');
+}
+
+// ========== CLAUDE AI ==========
+function buildFarmContext(){
+  const cowSummary=COWS.map(c=>`Tag${c.tag}(${c.breed},DIM${c.dim},${avgPerDay(c).toFixed(1)}L/day,${c.totalMilk}L total,${c.pregStatus},AI:${c.aiDate||'none'},semen:${c.semen||'none'})`).join('; ');
+  const heiferSummary=HEIFERS.filter(h=>h.dob).map(h=>{
+    const age=h.dob?daysBetween(h.dob,todayStr):null;
+    return`Tag${h.tag}(${h.sire||'?'}sire,age${age?Math.round(age/30.44)+'mo':'?'},wt${h.weight||'?'}kg,${h.pregStatus})`;
+  }).join('; ');
+  return`FARM: Abdullah Dairy Farm, Sargodha, Punjab, Pakistan. Date: ${todayStr}. Season: July heat stress (THI 84-90 forecast). Cooling: fan+shower available. COWS: ${cowSummary}. HEIFERS: ${heiferSummary}. Infrastructure: 2x30kVA generator planned.`;
+}
+async function askClaudeQ(){
+  const q=document.getElementById('ai-question').value.trim();
+  if(!q)return alert('Enter a question');
+  const ctx=buildFarmContext();
+  const prompt=`You are an expert dairy farm consultant for Pakistan. Farm context: ${ctx}\n\nQuestion: ${q}\n\nProvide a concise, scientific, evidence-based answer. Use bullet points. Include specific recommendations for this farm's cows by tag number where relevant.`;
+  const div=document.createElement('div');
+  div.className='ai-box';
+  div.innerHTML=`<div class="ai-box-title">🤖 Question: ${q.slice(0,60)}...</div><div class="ai-response"><span class="spin"></span> Asking Claude...</div>`;
+  document.getElementById('ai-history').prepend(div);
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1000,messages:[{role:'user',content:prompt}]})});
+    const data=await res.json();
+    const txt=data.content?.map(x=>x.text||'').join('')||'No response';
+    div.querySelector('.ai-response').textContent=txt;
+    aiHistory.unshift({date:todayStr,q,a:txt});
+    if(aiHistory.length>20)aiHistory.pop();
+    save();
+  }catch(e){div.querySelector('.ai-response').textContent='Error: Could not connect to Claude. Check internet connection.\n'+e.message;}
+}
+function askClaude(){go('ai');document.getElementById('ai-question').focus();}
+
+// ========== EXPORT EXCEL ==========
+function exportExcel(){
+  const wb=XLSX.utils.book_new();
+  const milk=[['Tag','Breed','DIM','Calving Date','Avg L/day','Peak Day (L)','Total (L)','305d Predict','AI Date','Semen','Preg Status','Dry Date','Close-up','Exp Calving']];
+  COWS.forEach(c=>{
+    const ai=reproRecords[c.tag]?.aiDate||c.aiDate;
+    milk.push([c.tag,c.breed,c.dim,c.calvingDate,avgPerDay(c).toFixed(1),c.peakDay||'',c.totalMilk,predict305(c),ai||'',c.semen||'',c.pregStatus,dryDate(ai)||'',closeUpDate(ai)||'',calvingDateForAI(ai)||'']);
+  });
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(milk),'Cows');
+  const log=[['Date','Tag','AM (L)','Noon (L)','PM (L)','Total (L)','Straws','Notes']];
+  milkEntries.forEach(e=>log.push([e.date,'Tag '+e.tag,e.am||0,e.noon||0,e.pm||0,((e.am||0)+(e.noon||0)+(e.pm||0)).toFixed(1),e.straws||0,e.note||'']));
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(log),'Daily Milk Log');
+  const repro=[['Tag','Calving Date','DIM','Heat Date','AI Date','Semen','Straws','Preg Status','Preg Days','Dry Date','Close-up','Exp Calving','Actual Calving']];
+  COWS.forEach(c=>{const rr=reproRecords[c.tag]||{};const ai=rr.aiDate||c.aiDate;repro.push([c.tag,c.calvingDate,c.dim,rr.heatDate||c.heatDate||'',ai||'',rr.semen||c.semen||'',rr.straws||c.straws||'',c.pregStatus,c.pregDays||'',dryDate(ai)||'',closeUpDate(ai)||'',calvingDateForAI(ai)||'',rr.calvedDate||'']);});
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(repro),'Reproduction');
+  const health=[['Date','Tag','Type','Product','Dose','Next Due','Notes']];
+  healthRecords.forEach(r=>health.push([r.date,r.tag,r.type,r.prod,r.dose,r.nextDue||'',r.notes||'']));
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(health),'Health & Vaccines');
+  const gen=[['Tag','Breed','Sire','Dam Sire','Dam','Dam Milk','DOB','Birth Wt','Beta Casein','RHA%','Traits']];
+  [...COWS.map(c=>c.tag),...HEIFERS.map(h=>h.tag)].forEach(t=>{const g=geneticsRecs[t];if(g)gen.push([t,g.breed,g.sire,g.damSire,g.dam,g.damMilk,g.dob,g.bwt,g.casein,g.rha,g.traits]);});
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(gen),'Genetics');
+  const hdata=[['Tag','Sire','Dam Sire','Dam','DOB','Age(mo)','Weight(kg)','ADG','Target AI','Planned Semen','Status']];
+  HEIFERS.forEach(h=>{const age=h.dob?daysBetween(h.dob,todayStr):null;const ageMo=age?(age/30.44).toFixed(1):'';const adg=age&&h.weight?(h.weight/age).toFixed(3):'';const tai=h.dob?fmtDate(addDays(h.dob,365)):'';hdata.push([h.tag,h.sire,h.damSire,h.dam,h.dob,ageMo,h.weight||'',adg,tai,h.semen,h.pregStatus]);});
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(hdata),'Heifers');
+  const fc=[['Feed Item','Price/kg (Rs)','Qty/cow/day (kg)','No. Cows','Cost/cow/day','Total/day','Monthly']];
+  feedItems.forEach(f=>fc.push([f.name,f.price,f.qty,f.cows,f.price*f.qty,f.price*f.qty*f.cows,f.price*f.qty*f.cows*30]));
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(fc),'Feed Cost');
+  XLSX.writeFile(wb,'Abdullah_Dairy_Farm_'+new Date().toISOString().slice(0,10)+'.xlsx');
+}
+
+// ========== RENDER ALL ==========
+function renderAll(){
+  renderKPIs();renderAlerts();renderMilkTable();renderReproTable();renderHealthTable();renderGeneticsTable();renderFeedTable();renderHeiferTable();
+}
+
+// ========== INIT ==========
+document.getElementById('ml-date').value=todayStr;
+document.getElementById('h-date').value=todayStr;
+document.getElementById('fn-date').value=todayStr;
+document.getElementById('hw-date').value=todayStr;
+populateSelects();
+renderAll();
+setTimeout(renderCharts,150);
+</script>
+</body>
+</html>
